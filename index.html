@@ -1072,16 +1072,38 @@
     function curMonthIso() { return new Date().toISOString().slice(0, 7); }
 
     const defaultData = {
+      appliedUpdates: ['2026-12-02-cot-bong-lan'],
       ingredients: [
-        { id: "ing-1", name: "Bột mì số 8 (Làm cốt bánh)", unit: "g", quantity: 4500, packSize: 1000, purchasePrice: 24000, lossPercent: 2, alertAt: 1000, supplier: "Đại lý Bột Mì Tân Bình" },
+        { id: "ing-7", name: "Sữa", unit: "ml", quantity: 4000, packSize: 1000, purchasePrice: 30000, lossPercent: 0, alertAt: 1000, supplier: "Sữa tươi làm bánh" },
+        { id: "ing-3", name: "Đường", unit: "g", quantity: 6500, packSize: 1000, purchasePrice: 21000, lossPercent: 0, alertAt: 1000, supplier: "Đường cát trắng" },
+        { id: "ing-4", name: "Trứng", unit: "trứng", quantity: 64, packSize: 10, purchasePrice: 30000, lossPercent: 0, alertAt: 20, supplier: "Trứng gà tươi" },
+        { id: "ing-8", name: "Dầu ăn", unit: "ml", quantity: 2000, packSize: 1000, purchasePrice: 56000, lossPercent: 0, alertAt: 500, supplier: "Dầu ăn thực vật" },
+        { id: "ing-9", name: "Vani", unit: "ống", quantity: 40, packSize: 2, purchasePrice: 3000, lossPercent: 0, alertAt: 10, supplier: "Vani ống làm bánh" },
+        { id: "ing-1", name: "Bột mì", unit: "g", quantity: 4500, packSize: 1000, purchasePrice: 29000, lossPercent: 0, alertAt: 1000, supplier: "Bột mì làm bánh" },
         { id: "ing-2", name: "Bơ lạt Anchor New Zealand", unit: "g", quantity: 1800, packSize: 1000, purchasePrice: 195000, lossPercent: 1, alertAt: 400, supplier: "New Viet Dairy" },
-        { id: "ing-3", name: "Đường cát trắng Biên Hòa", unit: "g", quantity: 6500, packSize: 1000, purchasePrice: 24000, lossPercent: 1, alertAt: 1000, supplier: "Bách Hóa Thuận An" },
-        { id: "ing-4", name: "Trứng gà tươi Ba Huân", unit: "cái", quantity: 64, packSize: 10, purchasePrice: 32000, lossPercent: 3, alertAt: 20, supplier: "Trang trại Ba Huân" },
         { id: "ing-5", name: "Kem béo Whipping Cream", unit: "ml", quantity: 3200, packSize: 1000, purchasePrice: 145000, lossPercent: 4, alertAt: 800, supplier: "Nhất Hương Bình Dương" },
-        { id: "ing-6", name: "Dâu tây Đà Lạt tươi", unit: "g", quantity: 450, packSize: 500, purchasePrice: 85000, lossPercent: 8, alertAt: 500, supplier: "Nông sản Đà Lạt" },
-        { id: "ing-7", name: "Sữa tươi thanh trùng", unit: "ml", quantity: 4000, packSize: 1000, purchasePrice: 36000, lossPercent: 1, alertAt: 1000, supplier: "Vinamilk Thuận An" }
+        { id: "ing-6", name: "Dâu tây Đà Lạt tươi", unit: "g", quantity: 450, packSize: 500, purchasePrice: 85000, lossPercent: 8, alertAt: 500, supplier: "Nông sản Đà Lạt" }
       ],
       recipes: [
+        {
+          id: "rec-cot-bong-lan",
+          name: "Cốt bánh bông lan",
+          yieldCount: 1,
+          salePrice: 0,
+          laborCost: 0,
+          packagingCost: 0,
+          otherCost: 0,
+          batchLossPercent: 0,
+          finishedStock: 0,
+          lines: [
+            { ingredientId: "ing-7", quantity: 48 },
+            { ingredientId: "ing-3", quantity: 50 },
+            { ingredientId: "ing-4", quantity: 4 },
+            { ingredientId: "ing-8", quantity: 48 },
+            { ingredientId: "ing-9", quantity: 2 },
+            { ingredientId: "ing-1", quantity: 58 }
+          ]
+        },
         {
           id: "rec-1",
           name: "Bento Kem Dâu Hàn Quốc",
@@ -1208,12 +1230,71 @@
 
     let appData = loadData();
 
+    function applyCotBongLanUpdate(data) {
+      const UPDATE_ID = '2026-12-02-cot-bong-lan';
+      data.appliedUpdates = Array.isArray(data.appliedUpdates) ? data.appliedUpdates : [];
+      if (data.appliedUpdates.includes(UPDATE_ID)) return false;
+
+      const cotIngredients = [
+        { id: "ing-7", name: "Sữa", unit: "ml", quantity: 4000, packSize: 1000, purchasePrice: 30000, lossPercent: 0, alertAt: 1000, supplier: "Sữa tươi làm bánh" },
+        { id: "ing-3", name: "Đường", unit: "g", quantity: 6500, packSize: 1000, purchasePrice: 21000, lossPercent: 0, alertAt: 1000, supplier: "Đường cát trắng" },
+        { id: "ing-4", name: "Trứng", unit: "trứng", quantity: 64, packSize: 10, purchasePrice: 30000, lossPercent: 0, alertAt: 20, supplier: "Trứng gà tươi" },
+        { id: "ing-8", name: "Dầu ăn", unit: "ml", quantity: 2000, packSize: 1000, purchasePrice: 56000, lossPercent: 0, alertAt: 500, supplier: "Dầu ăn thực vật" },
+        { id: "ing-9", name: "Vani", unit: "ống", quantity: 40, packSize: 2, purchasePrice: 3000, lossPercent: 0, alertAt: 10, supplier: "Vani ống làm bánh" },
+        { id: "ing-1", name: "Bột mì", unit: "g", quantity: 4500, packSize: 1000, purchasePrice: 29000, lossPercent: 0, alertAt: 1000, supplier: "Bột mì làm bánh" }
+      ];
+
+      cotIngredients.forEach(item => {
+        const existing = data.ingredients.find(i => i.id === item.id);
+        if (existing) {
+          existing.name = item.name;
+          existing.unit = item.unit;
+          existing.packSize = item.packSize;
+          existing.purchasePrice = item.purchasePrice;
+          existing.lossPercent = item.lossPercent;
+        } else {
+          data.ingredients.unshift({ ...item });
+        }
+      });
+
+      const cotRecipe = {
+        id: "rec-cot-bong-lan",
+        name: "Cốt bánh bông lan",
+        yieldCount: 1,
+        salePrice: 0,
+        laborCost: 0,
+        packagingCost: 0,
+        otherCost: 0,
+        batchLossPercent: 0,
+        finishedStock: 0,
+        lines: [
+          { ingredientId: "ing-7", quantity: 48 },
+          { ingredientId: "ing-3", quantity: 50 },
+          { ingredientId: "ing-4", quantity: 4 },
+          { ingredientId: "ing-8", quantity: 48 },
+          { ingredientId: "ing-9", quantity: 2 },
+          { ingredientId: "ing-1", quantity: 58 }
+        ]
+      };
+
+      const recIdx = data.recipes.findIndex(r => r.id === cotRecipe.id);
+      if (recIdx >= 0) {
+        data.recipes[recIdx] = { ...data.recipes[recIdx], ...cotRecipe };
+      } else {
+        data.recipes.unshift(cotRecipe);
+      }
+
+      data.appliedUpdates.push(UPDATE_ID);
+      return true;
+    }
+
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          return {
+          const merged = {
+            appliedUpdates: parsed.appliedUpdates || [],
             ingredients: parsed.ingredients || defaultData.ingredients,
             recipes: parsed.recipes || defaultData.recipes,
             orders: parsed.orders || defaultData.orders,
@@ -1221,6 +1302,10 @@
             productions: parsed.productions || defaultData.productions,
             transactions: parsed.transactions || defaultData.transactions
           };
+          if (applyCotBongLanUpdate(merged)) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+          }
+          return merged;
         }
       } catch (e) {
         console.error(e);
@@ -1728,14 +1813,18 @@
         const cost = calculateRecipeCost(recipe);
         const ingPills = (recipe.lines || []).map(l => {
           const ing = appData.ingredients.find(i => i.id === l.ingredientId);
-          return ing ? `<span class="recipe-ing-pill">${ing.name}: ${numFmt.format(l.quantity)}${ing.unit}</span>` : '';
+          if (!ing) return '';
+          const lineCost = effectiveQuantity(l.quantity, ing.lossPercent) * ingredientUnitCost(ing);
+          return `<span class="recipe-ing-pill">${ing.name}: ${numFmt.format(l.quantity)} ${ing.unit} · <b>${money.format(lineCost)}</b></span>`;
         }).join('');
+
+        const isBaseCake = Number(recipe.salePrice || 0) <= 0;
 
         const card = document.createElement('article');
         card.className = 'recipe-card';
         card.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <div class="cake-icon" style="margin-bottom:0">🧁</div>
+            <div class="cake-icon" style="margin-bottom:0">${isBaseCake ? '🍰' : '🧁'}</div>
             <div style="display:flex;gap:6px">
               <button class="btn-sm" onclick="openModal('recipe', '${recipe.id}')">✏️ Sửa</button>
               <button class="btn-sm danger-sm" onclick="deleteRecipe('${recipe.id}')">🗑️</button>
@@ -1746,7 +1835,7 @@
               <h3>${recipe.name}</h3>
               <span>${recipe.yieldCount} bánh/mẻ · Có sẵn: <b style="color:#22784b">${recipe.finishedStock || 0} bánh</b></span>
             </div>
-            <b style="font-size:1.15rem;color:#b74d69">${money.format(recipe.salePrice)}</b>
+            <b style="font-size:${isBaseCake ? '0.82rem' : '1.15rem'};color:${isBaseCake ? '#3479aa' : '#b74d69'}">${isBaseCake ? 'Cốt bánh nền' : money.format(recipe.salePrice)}</b>
           </div>
 
           <div class="recipe-ing-list">${ingPills || '<span class="recipe-ing-pill">Chưa gắn nguyên liệu</span>'}</div>
@@ -1762,12 +1851,17 @@
             </div>
             <div class="cost-total">
               <dt><strong>Giá vốn (Cost) / 1 bánh</strong></dt>
-              <dd style="font-size:1rem">${money.format(cost.unitCost)}</dd>
+              <dd style="font-size:1.05rem;color:#b74d69">${money.format(cost.unitCost)}</dd>
             </div>
+            ${isBaseCake ? `
+            <div>
+              <dt>Gợi ý giá bán (lãi ~50%)</dt>
+              <dd style="color:#3479aa">${money.format(Math.ceil((cost.unitCost * 2) / 1000) * 1000)}</dd>
+            </div>` : `
             <div>
               <dt>Lãi gộp / 1 bánh</dt>
               <dd class="positive">${money.format(cost.grossProfitPerUnit)} (${cost.marginPercent}%)</dd>
-            </div>
+            </div>`}
           </dl>
           <button class="primary full" onclick="openModal('produce', '${recipe.id}')">👨‍🍳 Nướng mẻ mới (+${recipe.yieldCount} bánh)</button>
         `;
@@ -2077,6 +2171,8 @@
                 <select name="unit" id="stock-unit" onchange="updateStockPreview()">
                   <option value="g" ${preselectedIng?.unit === 'g' ? 'selected' : ''}>gram (g)</option>
                   <option value="ml" ${preselectedIng?.unit === 'ml' ? 'selected' : ''}>mililít (ml)</option>
+                  <option value="trứng" ${preselectedIng?.unit === 'trứng' ? 'selected' : ''}>trứng</option>
+                  <option value="ống" ${preselectedIng?.unit === 'ống' ? 'selected' : ''}>ống</option>
                   <option value="cái" ${preselectedIng?.unit === 'cái' ? 'selected' : ''}>cái / quả</option>
                 </select>
               </label>
@@ -2470,6 +2566,8 @@
               <select name="unit">
                 <option value="g" ${ing.unit === 'g' ? 'selected' : ''}>gram (g)</option>
                 <option value="ml" ${ing.unit === 'ml' ? 'selected' : ''}>mililít (ml)</option>
+                <option value="trứng" ${ing.unit === 'trứng' ? 'selected' : ''}>trứng</option>
+                <option value="ống" ${ing.unit === 'ống' ? 'selected' : ''}>ống</option>
                 <option value="cái" ${ing.unit === 'cái' ? 'selected' : ''}>cái / quả</option>
               </select>
             </label>
