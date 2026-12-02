@@ -430,6 +430,126 @@
       gap: 4px;
     }
 
+    /* Giao diện tối giản, dễ đọc */
+    .simple-cost-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .simple-stat {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f4fbff;
+      border: 1.5px solid #cde4f2;
+    }
+    .simple-stat.accent {
+      background: #fff4f7;
+      border-color: #f0b8c7;
+    }
+    .simple-stat small {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #4b7896;
+    }
+    .simple-stat b {
+      display: block;
+      margin-top: 2px;
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #17354d;
+    }
+    .simple-stat.accent b {
+      color: #b74d69;
+    }
+    .simple-stat span {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #22784b;
+    }
+    .simple-ing-details {
+      margin: 8px 0 14px;
+      border: 1.5px solid #d5e7f2;
+      border-radius: 12px;
+      background: #fbfdff;
+      overflow: hidden;
+    }
+    .simple-ing-details summary {
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #315f83;
+      cursor: pointer;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .simple-ing-details summary::-webkit-details-marker { display: none; }
+    .simple-ing-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      border-top: 1px solid #d5e7f2;
+    }
+    .simple-ing-table td {
+      padding: 7px 12px;
+      border-bottom: 1px solid #edf5fa;
+    }
+    .simple-ing-table tr:last-child td { border-bottom: 0; }
+    .simple-ing-table td:last-child {
+      text-align: right;
+      font-weight: 800;
+      color: #17354d;
+      white-space: nowrap;
+    }
+    details.more-options {
+      border: 1.5px dashed #9bc9e2;
+      border-radius: 12px;
+      background: #f7fcff;
+      padding: 10px 12px;
+    }
+    details.more-options summary {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #315f83;
+      cursor: pointer;
+      user-select: none;
+    }
+    details.more-options[open] summary {
+      margin-bottom: 12px;
+    }
+    .simple-preview-bar {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #eef8ff;
+      border: 2px solid #5ba4cf;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #17354d;
+    }
+    .simple-preview-bar b {
+      font-size: 1.15rem;
+      color: #b74d69;
+    }
+    .metric-grid.simple-three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    @media (max-width: 767px) {
+      .metric-grid.simple-three {
+        grid-template-columns: 1fr;
+      }
+    }
+
     /* =====================================================================
        3. MOBILE-FIRST OVERRIDES (ĐIỆN THOẠI <= 767px)
        ===================================================================== */
@@ -925,50 +1045,45 @@
 
       <!-- VIEW: WAREHOUSE & STOCK -->
       <section id="view-warehouse" class="section top-section" style="display: none;">
-        <div class="summary-bar">
+        <div class="summary-bar" style="padding:16px 18px">
           <div>
-            <p class="eyebrow">Quản lý kho tầng 1</p>
-            <h2>Tồn kho nguyên vật liệu</h2>
-            <p>Bấm <b>"＋ Nhập thêm"</b> trên từng thẻ để bổ sung hàng nhanh với 1 chạm.</p>
+            <h2>Kho nguyên liệu</h2>
+            <p style="margin-top:4px">Cập nhật giá mua &amp; số lượng để tự động tính tiền làm bánh.</p>
           </div>
-          <button class="primary" onclick="openModal('stock')">＋ Nhập nguyên liệu mới</button>
+          <button class="primary" onclick="openModal('stock')">＋ Nhập nguyên liệu</button>
         </div>
 
         <div class="warehouse-grid" id="warehouse-grid-container"></div>
 
-        <div class="two-column">
-          <div class="panel">
-            <div class="panel-head">
-              <div>
-                <p class="eyebrow">Nhật ký tầng 1</p>
-                <h2>Lịch sử nhập kho</h2>
+        <details class="more-options" style="margin-top:12px">
+          <summary>📜 Xem lịch sử nhập kho &amp; các mẻ bánh đã nướng</summary>
+          <div class="two-column" style="margin-top:12px">
+            <div class="panel">
+              <div class="panel-head">
+                <div><h2>Lịch sử nhập kho</h2></div>
               </div>
+              <div class="transaction-list" id="receipts-history-container"></div>
             </div>
-            <div class="transaction-list" id="receipts-history-container"></div>
-          </div>
 
-          <div class="panel">
-            <div class="panel-head">
-              <div>
-                <p class="eyebrow">Nhật ký tầng 2</p>
-                <h2>Các mẻ bánh vừa ra lò</h2>
+            <div class="panel">
+              <div class="panel-head">
+                <div><h2>Mẻ bánh vừa nướng</h2></div>
+                <button class="secondary compact" onclick="openModal('produce')">👨‍🍳 Nướng bánh</button>
               </div>
-              <button class="secondary compact" onclick="openModal('produce')">👨‍🍳 Nướng mẻ mới</button>
+              <div class="transaction-list" id="productions-history-container"></div>
             </div>
-            <div class="transaction-list" id="productions-history-container"></div>
           </div>
-        </div>
+        </details>
       </section>
 
       <!-- VIEW: COST & RECIPES -->
       <section id="view-cost" class="section top-section" style="display: none;">
-        <div class="summary-bar">
+        <div class="summary-bar" style="padding:16px 18px">
           <div>
-            <p class="eyebrow">Định lượng &amp; Giá vốn chuẩn</p>
-            <h2>Bảng Cost &amp; Tồn bánh thành phẩm</h2>
-            <p>Tự động tính nguyên liệu sau hao hụt, bao bì, nhân công và tỷ suất lãi gộp cho từng chiếc bánh.</p>
+            <h2>Công thức &amp; Tiền làm bánh</h2>
+            <p style="margin-top:4px">Chỉ cần chọn nguyên liệu và lượng dùng, web tự cộng tiền làm bánh cho bạn.</p>
           </div>
-          <button class="primary" onclick="openModal('recipe')">＋ Tạo công thức bánh</button>
+          <button class="primary" onclick="openModal('recipe')">＋ Thêm bánh mới</button>
         </div>
         <div class="recipe-grid" id="recipes-container"></div>
       </section>
@@ -976,45 +1091,28 @@
       <!-- VIEW: FINANCE & ACCOUNTING -->
       <section id="view-finance" class="section top-section" style="display: none;">
         <div class="finance-toolbar">
-          <label>Tháng báo cáo
+          <label>Chọn tháng xem
             <input type="month" id="finance-month" onchange="renderFinance()">
           </label>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             <button class="secondary" onclick="openModal('transaction')">＋ Ghi thu / chi</button>
-            <button class="primary" onclick="exportDataExcel()">⬇ Xuất Excel (.xlsx)</button>
+            <button class="primary" onclick="exportDataExcel()">⬇ Tải Excel</button>
           </div>
         </div>
 
-        <div class="metric-grid">
-          <article class="metric"><span>DOANH THU THỰC</span><b id="fin-revenue">0 ₫</b><small id="fin-rev-note">Từ đơn đã giao</small></article>
-          <article class="metric"><span>GIÁ VỐN HÀNG BÁN</span><b id="fin-cogs">0 ₫</b><small>Cost bánh đã giao</small></article>
-          <article class="metric"><span>LỢI NHUẬN GỘP</span><b id="fin-gross">0 ₫</b><small id="fin-margin-note">Biên lãi gộp: 0%</small></article>
-          <article class="metric strong"><span>LỢI NHUẬN RÒNG</span><b id="fin-net">0 ₫</b><small>Đã trừ chi phí vận hành</small></article>
+        <div class="metric-grid simple-three">
+          <article class="metric"><span>💰 TIỀN BÁN BÁNH</span><b id="fin-revenue">0 ₫</b><small id="fin-rev-note">0 đơn đã giao</small></article>
+          <article class="metric"><span>🧾 TỔNG CHI PHÍ</span><b id="fin-total-cost">0 ₫</b><small id="fin-cost-note">Vốn bánh + chi vặt</small></article>
+          <article class="metric strong"><span>💵 LỜI THỰC TẾ</span><b id="fin-net">0 ₫</b><small id="fin-net-note">Tiền bán − Tổng chi</small></article>
         </div>
 
-        <div class="finance-layout">
-          <div class="panel">
-            <div class="panel-head">
-              <div><p class="eyebrow">Báo cáo kết quả kinh doanh</p><h2>Chuẩn logic kế toán quản trị</h2></div>
-            </div>
-            <dl class="profit-table">
-              <div><dt>Doanh thu đơn đã giao</dt><dd id="tbl-rev">0 ₫</dd></div>
-              <div><dt>− Giá vốn bánh đã bán (COGS)</dt><dd id="tbl-cogs">0 ₫</dd></div>
-              <div class="subtotal"><dt>= Lợi nhuận gộp</dt><dd id="tbl-gross">0 ₫</dd></div>
-              <div><dt>+ Khoản thu khác</dt><dd id="tbl-other">0 ₫</dd></div>
-              <div><dt>− Chi phí vận hành</dt><dd id="tbl-op">0 ₫</dd></div>
-              <div class="grand"><dt>= Lợi nhuận ròng</dt><dd id="tbl-net">0 ₫</dd></div>
-            </dl>
-            <p class="accounting-note" id="fin-cashflow-note"></p>
+        <div class="panel">
+          <div class="panel-head">
+            <div><h2>Sổ thu chi trong tháng</h2></div>
+            <button class="btn-sm" onclick="openModal('transaction')">＋ Ghi mới</button>
           </div>
-
-          <div class="panel">
-            <div class="panel-head">
-              <div><p class="eyebrow">Sổ quỹ thu chi</p><h2>Giao dịch trong tháng</h2></div>
-              <button class="btn-sm" onclick="openModal('transaction')">＋ Ghi sổ</button>
-            </div>
-            <div class="transaction-list" id="transactions-container"></div>
-          </div>
+          <div class="transaction-list" id="transactions-container"></div>
+          <p class="accounting-note" id="fin-cashflow-note" style="margin-top:10px"></p>
         </div>
       </section>
     </main>
@@ -1330,8 +1428,8 @@
     const statusLabels = { new: "Đơn mới", making: "Đang làm", ready: "Chờ giao", delivered: "Đã giao", cancelled: "Đã hủy" };
     const paymentLabels = { unpaid: "Chưa thanh toán", partial: "Đã cọc", paid: "Đã thanh toán" };
 
-    function effectiveQuantity(quantity, lossPercent) {
-      return Number(quantity || 0) / Math.max(0.01, 1 - Number(lossPercent || 0) / 100);
+    function effectiveQuantity(quantity) {
+      return Number(quantity || 0);
     }
 
     function ingredientUnitCost(ing) {
@@ -1344,17 +1442,14 @@
         recipe.lines.forEach(line => {
           const ing = appData.ingredients.find(i => i.id === line.ingredientId);
           if (ing) {
-            const effQty = effectiveQuantity(line.quantity, ing.lossPercent);
-            ingredientCost += effQty * ingredientUnitCost(ing);
+            ingredientCost += Number(line.quantity || 0) * ingredientUnitCost(ing);
           }
         });
       }
-      const directCost = ingredientCost + Number(recipe.laborCost || 0) + Number(recipe.packagingCost || 0) + Number(recipe.otherCost || 0);
-      const batchCost = directCost / Math.max(0.01, 1 - Number(recipe.batchLossPercent || 0) / 100);
+      const batchCost = ingredientCost;
       const unitCost = batchCost / Math.max(1, Number(recipe.yieldCount || 1));
       const grossProfitPerUnit = Number(recipe.salePrice || 0) - unitCost;
-      const marginPercent = recipe.salePrice > 0 ? Math.round((grossProfitPerUnit / recipe.salePrice) * 100) : 0;
-      return { ingredientCost, batchCost, unitCost, grossProfitPerUnit, marginPercent };
+      return { ingredientCost, batchCost, unitCost, grossProfitPerUnit };
     }
 
     // =========================================================================
@@ -1606,9 +1701,6 @@
                 ${phoneHtml}
                 <span style="color:#31566f">📍 ${order.address || 'Nhận tại tiệm'}</span>
               </div>
-              <small style="display:block;color:#4b7896;margin-top:5px">
-                Giá vốn: ${money.format(order.costOfGoods || 0)} · Lãi gộp: <b style="color:#22784b">+${money.format(profit)}</b>
-              </small>
               ${order.note ? `<span class="order-note-tag">📝 ${order.note}</span>` : ''}
             </div>
           </div>
@@ -1713,34 +1805,27 @@
           card.innerHTML = `
             <div>
               <div class="stock-head">
-                <div>
-                  <h3>${ing.name}</h3>
-                  <small style="color:#4b7896;font-weight:700">${ing.supplier || 'Chưa ghi nhà cung cấp'}</small>
-                </div>
-                <span class="stock-badge ${isLow ? 'low' : ''}">${isLow ? '⚠️ Sắp hết' : '✓ Đủ dùng'}</span>
+                <h3>${ing.name}</h3>
+                <span class="stock-badge ${isLow ? 'low' : ''}">${isLow ? 'Sắp hết' : 'Đủ'}</span>
               </div>
-              <div style="margin:10px 0 6px;display:flex;justify-content:space-between;align-items:baseline">
+              <div style="margin:8px 0 4px">
                 <strong style="font-size:1.3rem;color:${isLow ? '#9e2a47' : '#17354d'}">${numFmt.format(ing.quantity)} ${ing.unit}</strong>
-                <small style="color:#4b7896;font-weight:700">Báo khi ≤ ${numFmt.format(ing.alertAt)} ${ing.unit}</small>
-              </div>
-              <div class="stock-progress">
-                <div class="stock-progress-bar" style="width:${ratio}%"></div>
               </div>
             </div>
 
             <div class="stock-meta">
               <div>
-                <span>Giá mua quy cách</span>
-                <b>${money.format(ing.purchasePrice)} / ${numFmt.format(ing.packSize)}${ing.unit}</b>
+                <span>Giá mua</span>
+                <b>${money.format(ing.purchasePrice)} / ${numFmt.format(ing.packSize)} ${ing.unit}</b>
               </div>
               <div>
-                <span>Đơn giá &amp; Hao hụt</span>
-                <b>${money.format(unitCost)}/${ing.unit} (${ing.lossPercent || 0}% hao)</b>
+                <span>Giá / đơn vị</span>
+                <b style="color:#b74d69">${money.format(unitCost)} / ${ing.unit}</b>
               </div>
             </div>
 
             <div class="card-actions">
-              <button class="btn-sm primary-sm" onclick="openModal('stock', '${ing.id}')">＋ Nhập thêm</button>
+              <button class="btn-sm primary-sm" onclick="openModal('stock', '${ing.id}')">＋ Mua thêm</button>
               <button class="btn-sm" onclick="openEditIngredientModal('${ing.id}')">✏️ Sửa</button>
               <button class="btn-sm danger-sm" onclick="deleteIngredient('${ing.id}')">🗑️</button>
             </div>
@@ -1760,7 +1845,7 @@
             <span class="income"><i>📦</i></span>
             <div>
               <b>+${numFmt.format(rcp.quantity)} ${rcp.unit} ${rcp.ingredientName}</b>
-              <small>${dateFormat.format(new Date(rcp.receivedAt))} ${rcp.supplier ? '· ' + rcp.supplier : ''}</small>
+              <small>${dateFormat.format(new Date(rcp.receivedAt))}</small>
             </div>
             <strong class="expense">−${money.format(rcp.purchaseTotal)}</strong>
           `;
@@ -1778,10 +1863,10 @@
           row.innerHTML = `
             <span class="income"><i>🧁</i></span>
             <div>
-              <b>Ra lò +${prd.quantityMade} ${prd.recipeName} (${prd.batches || 1} mẻ)</b>
+              <b>Nướng +${prd.quantityMade} ${prd.recipeName}</b>
               <small>${dateFormat.format(new Date(prd.producedAt))}</small>
             </div>
-            <strong style="color:#17354d">Cost: ${money.format(prd.totalCostSnapshot)}</strong>
+            <strong style="color:#17354d">${money.format(prd.totalCostSnapshot)}</strong>
           `;
           prdContainer.appendChild(row);
         });
@@ -1799,71 +1884,75 @@
       showNotice(`Đã xóa nguyên liệu "${ing.name}".`);
     }
 
-    // --- RENDER COST & RECIPES ---
+    // --- RENDER COST & RECIPES (SIÊU GỌN NHƯ BẢNG EXCEL) ---
     function renderCost() {
       const container = document.getElementById('recipes-container');
       container.innerHTML = '';
 
       if (appData.recipes.length === 0) {
-        container.innerHTML = `<div class="empty" style="grid-column:1/-1"><span>🧁</span><p>Hãy tạo công thức bánh đầu tiên cho tiệm.</p></div>`;
+        container.innerHTML = `<div class="empty" style="grid-column:1/-1"><span>🧁</span><p>Hãy thêm công thức bánh đầu tiên.</p></div>`;
         return;
       }
 
-      appData.recipes.forEach(recipe => {
+      appData.recipes.forEach((recipe, idx) => {
         const cost = calculateRecipeCost(recipe);
-        const ingPills = (recipe.lines || []).map(l => {
+        const isBaseCake = Number(recipe.salePrice || 0) <= 0;
+
+        const ingRows = (recipe.lines || []).map(l => {
           const ing = appData.ingredients.find(i => i.id === l.ingredientId);
           if (!ing) return '';
-          const lineCost = effectiveQuantity(l.quantity, ing.lossPercent) * ingredientUnitCost(ing);
-          return `<span class="recipe-ing-pill">${ing.name}: ${numFmt.format(l.quantity)} ${ing.unit} · <b>${money.format(lineCost)}</b></span>`;
+          const unitP = ingredientUnitCost(ing);
+          const lineCost = Number(l.quantity || 0) * unitP;
+          return `
+            <tr>
+              <td><b>${ing.name}</b> <small style="color:#4b7896">(${money.format(unitP)}/${ing.unit})</small></td>
+              <td style="text-align:right;color:#31566f;white-space:nowrap">${numFmt.format(l.quantity)} ${ing.unit}</td>
+              <td>${money.format(lineCost)}</td>
+            </tr>
+          `;
         }).join('');
-
-        const isBaseCake = Number(recipe.salePrice || 0) <= 0;
 
         const card = document.createElement('article');
         card.className = 'recipe-card';
         card.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <div class="cake-icon" style="margin-bottom:0">${isBaseCake ? '🍰' : '🧁'}</div>
-            <div style="display:flex;gap:6px">
-              <button class="btn-sm" onclick="openModal('recipe', '${recipe.id}')">✏️ Sửa</button>
-              <button class="btn-sm danger-sm" onclick="deleteRecipe('${recipe.id}')">🗑️</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+            <h3 style="font-size:1.1rem">${isBaseCake ? '🍰' : '🧁'} ${recipe.name}</h3>
+            <div style="display:flex;gap:6px;flex-shrink:0">
+              <button class="btn-sm" style="min-height:34px;padding:4px 10px" onclick="openModal('recipe', '${recipe.id}')">✏️ Sửa</button>
+              <button class="btn-sm danger-sm" style="min-height:34px;padding:4px 9px" onclick="deleteRecipe('${recipe.id}')">🗑️</button>
             </div>
           </div>
-          <div class="recipe-title">
-            <div>
-              <h3>${recipe.name}</h3>
-              <span>${recipe.yieldCount} bánh/mẻ · Có sẵn: <b style="color:#22784b">${recipe.finishedStock || 0} bánh</b></span>
-            </div>
-            <b style="font-size:${isBaseCake ? '0.82rem' : '1.15rem'};color:${isBaseCake ? '#3479aa' : '#b74d69'}">${isBaseCake ? 'Cốt bánh nền' : money.format(recipe.salePrice)}</b>
-          </div>
+          <small style="color:#4b7896;font-weight:700">1 mẻ = ${recipe.yieldCount} bánh · Có sẵn: ${recipe.finishedStock || 0} bánh</small>
 
-          <div class="recipe-ing-list">${ingPills || '<span class="recipe-ing-pill">Chưa gắn nguyên liệu</span>'}</div>
-
-          <dl>
-            <div>
-              <dt>Nguyên liệu / mẻ (${recipe.yieldCount} bánh)</dt>
-              <dd>${money.format(cost.ingredientCost)}</dd>
-            </div>
-            <div>
-              <dt>Nhân công + Bao bì + Khác</dt>
-              <dd>${money.format((recipe.packagingCost || 0) + (recipe.laborCost || 0) + (recipe.otherCost || 0))}</dd>
-            </div>
-            <div class="cost-total">
-              <dt><strong>Giá vốn (Cost) / 1 bánh</strong></dt>
-              <dd style="font-size:1.05rem;color:#b74d69">${money.format(cost.unitCost)}</dd>
+          <div class="simple-cost-box">
+            <div class="simple-stat accent">
+              <small>Tiền nguyên liệu / 1 bánh</small>
+              <b>${money.format(cost.unitCost)}</b>
             </div>
             ${isBaseCake ? `
-            <div>
-              <dt>Gợi ý giá bán (lãi ~50%)</dt>
-              <dd style="color:#3479aa">${money.format(Math.ceil((cost.unitCost * 2) / 1000) * 1000)}</dd>
+            <div class="simple-stat">
+              <small>Phân loại</small>
+              <b style="font-size:0.95rem;color:#3479aa">Cốt bánh</b>
+              <span style="color:#4b7896;font-weight:600">Chưa đặt giá bán</span>
             </div>` : `
-            <div>
-              <dt>Lãi gộp / 1 bánh</dt>
-              <dd class="positive">${money.format(cost.grossProfitPerUnit)} (${cost.marginPercent}%)</dd>
+            <div class="simple-stat">
+              <small>Giá bán 1 bánh</small>
+              <b>${money.format(recipe.salePrice)}</b>
+              <span>Lời: +${money.format(cost.grossProfitPerUnit)}</span>
             </div>`}
-          </dl>
-          <button class="primary full" onclick="openModal('produce', '${recipe.id}')">👨‍🍳 Nướng mẻ mới (+${recipe.yieldCount} bánh)</button>
+          </div>
+
+          <details class="simple-ing-details" ${idx === 0 ? 'open' : ''}>
+            <summary>
+              <span>📋 Chi tiết nguyên liệu (${(recipe.lines || []).length} món)</span>
+              <span style="color:#b74d69">${money.format(cost.ingredientCost)} ▾</span>
+            </summary>
+            <table class="simple-ing-table">
+              <tbody>${ingRows || '<tr><td colspan="3">Chưa chọn nguyên liệu</td></tr>'}</tbody>
+            </table>
+          </details>
+
+          <button class="primary full" onclick="openModal('produce', '${recipe.id}')">👨‍🍳 Nướng bánh (+${recipe.yieldCount} bánh)</button>
         `;
         container.appendChild(card);
       });
@@ -1879,7 +1968,7 @@
       showNotice(`Đã xóa công thức "${rec.name}".`);
     }
 
-    // --- RENDER FINANCE ---
+    // --- RENDER FINANCE (SIÊU GỌN 3 CON SỐ) ---
     function renderFinance() {
       const monthInput = document.getElementById('finance-month');
       if (!monthInput.value) {
@@ -1892,36 +1981,29 @@
 
       const revenue = delivered.reduce((s, o) => s + Number(o.total || 0), 0);
       const cogs = delivered.reduce((s, o) => s + Number(o.costOfGoods || 0), 0);
-      const gross = revenue - cogs;
-      const marginPct = revenue > 0 ? Math.round((gross / revenue) * 100) : 0;
-
       const otherIncome = txs.filter(t => t.accountingType === 'other_income').reduce((s, t) => s + Number(t.amount || 0), 0);
       const operating = txs.filter(t => t.accountingType === 'operating_expense').reduce((s, t) => s + Number(t.amount || 0), 0);
       const purchase = txs.filter(t => t.accountingType === 'inventory_purchase').reduce((s, t) => s + Number(t.amount || 0), 0);
-      const net = gross + otherIncome - operating;
 
-      document.getElementById('fin-revenue').textContent = money.format(revenue);
-      document.getElementById('fin-rev-note').textContent = `Từ ${delivered.length} đơn đã giao`;
-      document.getElementById('fin-cogs').textContent = money.format(cogs);
-      document.getElementById('fin-gross').textContent = money.format(gross);
-      document.getElementById('fin-margin-note').textContent = `Biên lãi gộp: ${marginPct}%`;
+      const totalIncome = revenue + otherIncome;
+      const totalExpense = cogs + operating;
+      const net = totalIncome - totalExpense;
+
+      document.getElementById('fin-revenue').textContent = money.format(totalIncome);
+      document.getElementById('fin-rev-note').textContent = `${delivered.length} đơn đã giao`;
+      document.getElementById('fin-total-cost').textContent = money.format(totalExpense);
+      document.getElementById('fin-cost-note').textContent = `Vốn bánh ${money.format(cogs)} + Chi khác ${money.format(operating)}`;
       document.getElementById('fin-net').textContent = money.format(net);
-
-      document.getElementById('tbl-rev').textContent = money.format(revenue);
-      document.getElementById('tbl-cogs').textContent = money.format(cogs);
-      document.getElementById('tbl-gross').textContent = money.format(gross);
-      document.getElementById('tbl-other').textContent = money.format(otherIncome);
-      document.getElementById('tbl-op').textContent = money.format(operating);
-      document.getElementById('tbl-net').textContent = money.format(net);
+      document.getElementById('fin-net-note').textContent = net >= 0 ? 'Tiền lời sau khi trừ vốn & chi' : 'Chi đang nhiều hơn thu';
 
       document.getElementById('fin-cashflow-note').innerHTML = `
-        💡 <b>Tiền mua nguyên liệu tháng này (${money.format(purchase)})</b> nằm riêng ở sổ chi nhập kho. Khi bánh giao cho khách, giá vốn nguyên liệu (${money.format(cogs)}) mới trừ vào lợi nhuận để tránh tính trùng 2 lần.
+        📦 Tiền mua nguyên liệu tháng này: <b>${money.format(purchase)}</b> (ghi riêng để không trừ trùng 2 lần vào tiền vốn bánh).
       `;
 
       const txContainer = document.getElementById('transactions-container');
       txContainer.innerHTML = '';
       if (txs.length === 0) {
-        txContainer.innerHTML = `<div class="empty"><p>Chưa có giao dịch thu chi trong tháng ${curMonth}.</p></div>`;
+        txContainer.innerHTML = `<div class="empty"><p>Chưa có khoản thu chi nào trong tháng này.</p></div>`;
       } else {
         txs.forEach(item => {
           const row = document.createElement('div');
@@ -2140,158 +2222,110 @@
       container.style.setProperty('display', 'flex', 'important');
 
       // -----------------------------------------------------------------------
-      // A. MODAL NHẬP KHO NGUYÊN LIỆU
+      // A. MODAL NHẬP NGUYÊN LIỆU (SIÊU GỌN: TÊN, GIÁ MUA, KHỐI LƯỢNG, ĐƠN VỊ)
       // -----------------------------------------------------------------------
       if (name === 'stock') {
-        eyebrow.textContent = 'Tầng 1 · Nhập kho nhanh';
-        title.textContent = 'Nhập nguyên vật liệu';
+        eyebrow.textContent = 'Nhập kho nhanh';
+        title.textContent = 'Nhập nguyên liệu';
         const preselectedIng = extraParam ? appData.ingredients.find(i => i.id === extraParam) : null;
 
         body.innerHTML = `
           <form class="form" onsubmit="handleStockSubmit(event)">
             <label class="field">
-              <span>Chọn nguyên liệu có sẵn hoặc thêm mới</span>
+              <span>Chọn có sẵn hoặc thêm mới</span>
               <select name="existingId" id="stock-select-existing" onchange="onStockExistingChange(this.value)">
-                <option value="">＋ Thêm nguyên liệu hoàn toàn mới...</option>
+                <option value="">＋ Thêm nguyên liệu mới...</option>
                 ${appData.ingredients.map(i => `
                   <option value="${i.id}" ${preselectedIng && preselectedIng.id === i.id ? 'selected' : ''}>
-                    ${i.name} (Tồn: ${numFmt.format(i.quantity)} ${i.unit})
+                    ${i.name} (còn ${numFmt.format(i.quantity)} ${i.unit})
                   </option>
                 `).join('')}
               </select>
             </label>
 
-            <div class="form-grid">
+            <label class="field">
+              <span>Tên nguyên liệu *</span>
+              <input name="name" id="stock-name" required placeholder="VD: Sữa, Đường, Trứng, Bột mì..." value="${preselectedIng ? preselectedIng.name : ''}">
+            </label>
+
+            <div class="form-grid two-col-mobile">
               <label class="field">
-                <span>Tên nguyên liệu *</span>
-                <input name="name" id="stock-name" required placeholder="Ví dụ: Bột mì số 8" value="${preselectedIng ? preselectedIng.name : ''}">
+                <span>Khối lượng / SL mua *</span>
+                <input name="quantity" id="stock-qty" type="number" inputmode="decimal" min="0.01" step="0.01" required value="${preselectedIng ? preselectedIng.packSize : 1000}" oninput="updateStockPreview()">
               </label>
               <label class="field">
-                <span>Đơn vị tính</span>
+                <span>Đơn vị *</span>
                 <select name="unit" id="stock-unit" onchange="updateStockPreview()">
-                  <option value="g" ${preselectedIng?.unit === 'g' ? 'selected' : ''}>gram (g)</option>
-                  <option value="ml" ${preselectedIng?.unit === 'ml' ? 'selected' : ''}>mililít (ml)</option>
+                  <option value="g" ${preselectedIng?.unit === 'g' ? 'selected' : ''}>g</option>
+                  <option value="ml" ${preselectedIng?.unit === 'ml' ? 'selected' : ''}>ml</option>
                   <option value="trứng" ${preselectedIng?.unit === 'trứng' ? 'selected' : ''}>trứng</option>
                   <option value="ống" ${preselectedIng?.unit === 'ống' ? 'selected' : ''}>ống</option>
-                  <option value="cái" ${preselectedIng?.unit === 'cái' ? 'selected' : ''}>cái / quả</option>
+                  <option value="cái" ${preselectedIng?.unit === 'cái' ? 'selected' : ''}>cái</option>
                 </select>
               </label>
             </div>
 
-            <div class="form-grid">
-              <div class="field">
-                <span>Lượng nhập đợt này *</span>
-                <input name="quantity" id="stock-qty" type="number" inputmode="decimal" min="0.01" step="0.01" required value="${preselectedIng ? preselectedIng.packSize : 1000}" oninput="updateStockPreview()">
-                <div class="quick-chips">
-                  <button type="button" class="chip-btn" onclick="setInputVal('stock-qty', 500, updateStockPreview)">500</button>
-                  <button type="button" class="chip-btn" onclick="setInputVal('stock-qty', 1000, updateStockPreview)">1.000</button>
-                  <button type="button" class="chip-btn" onclick="setInputVal('stock-qty', 2000, updateStockPreview)">2.000</button>
-                  <button type="button" class="chip-btn" onclick="setInputVal('stock-qty', 5000, updateStockPreview)">5.000</button>
-                </div>
-              </div>
-              <div class="field">
-                <span>Tổng tiền đợt nhập này (VND) *</span>
-                <input name="purchaseTotal" id="stock-total" type="number" inputmode="numeric" min="0" step="500" required value="${preselectedIng ? preselectedIng.purchasePrice : 25000}" oninput="updateStockPreview()">
-                <div class="quick-chips">
-                  <button type="button" class="chip-btn" onclick="stepInputVal('stock-total', 10000, 0, updateStockPreview)">+10k</button>
-                  <button type="button" class="chip-btn" onclick="stepInputVal('stock-total', 50000, 0, updateStockPreview)">+50k</button>
-                  <button type="button" class="chip-btn" onclick="stepInputVal('stock-total', 100000, 0, updateStockPreview)">+100k</button>
-                </div>
+            <div class="field">
+              <span>Giá mua (VND) *</span>
+              <input name="purchaseTotal" id="stock-total" type="number" inputmode="numeric" min="0" step="500" required value="${preselectedIng ? preselectedIng.purchasePrice : 30000}" oninput="updateStockPreview()">
+              <div class="quick-chips">
+                <button type="button" class="chip-btn" onclick="stepInputVal('stock-total', 5000, 0, updateStockPreview)">+5k</button>
+                <button type="button" class="chip-btn" onclick="stepInputVal('stock-total', 10000, 0, updateStockPreview)">+10k</button>
+                <button type="button" class="chip-btn" onclick="stepInputVal('stock-total', 50000, 0, updateStockPreview)">+50k</button>
               </div>
             </div>
 
-            <div class="form-grid two-col-mobile">
-              <label class="field">
-                <span>Quy cách 1 gói chuẩn</span>
-                <input name="packSize" id="stock-pack" type="number" inputmode="decimal" min="0.01" step="0.01" required value="${preselectedIng ? preselectedIng.packSize : 1000}" oninput="updateStockPreview()">
-              </label>
-              <label class="field">
-                <span>Hao hụt (%)</span>
-                <input name="lossPercent" id="stock-loss" type="number" inputmode="decimal" min="0" max="95" step="0.5" value="${preselectedIng ? preselectedIng.lossPercent : 2}" oninput="updateStockPreview()">
-              </label>
-              <label class="field">
-                <span>Báo sắp hết khi ≤</span>
-                <input name="alertAt" id="stock-alert" type="number" inputmode="decimal" min="0" step="1" value="${preselectedIng ? preselectedIng.alertAt : 500}">
-              </label>
-              <label class="field">
-                <span>Nhà cung cấp</span>
-                <input name="supplier" id="stock-supplier" placeholder="Tên đại lý" value="${preselectedIng ? preselectedIng.supplier : ''}">
-              </label>
-            </div>
+            <div class="simple-preview-bar" id="stock-live-preview"></div>
 
-            <div class="live-preview-box" id="stock-live-preview"></div>
-
-            <button class="primary submit" type="submit">📦 Xác nhận nhập kho</button>
+            <button class="primary submit" type="submit">📦 Lưu nguyên liệu</button>
           </form>
         `;
         updateStockPreview();
       }
 
       // -----------------------------------------------------------------------
-      // B. MODAL TẠO / SỬA CÔNG THỨC BÁNH
+      // B. MODAL TẠO / SỬA CÔNG THỨC BÁNH (SIÊU GỌN NHƯ FILE EXCEL)
       // -----------------------------------------------------------------------
       else if (name === 'recipe') {
         const editRec = extraParam ? appData.recipes.find(r => r.id === extraParam) : null;
-        eyebrow.textContent = 'Định lượng chuẩn · Tự tính Cost';
-        title.textContent = editRec ? `Sửa: ${editRec.name}` : 'Tạo công thức bánh mới';
+        eyebrow.textContent = 'Tính Cost bánh tự động';
+        title.textContent = editRec ? `Sửa: ${editRec.name}` : 'Thêm bánh & Tính Cost';
 
         const initialLines = editRec && editRec.lines?.length
           ? editRec.lines
-          : [{ ingredientId: appData.ingredients[0]?.id || '', quantity: 200 }, { ingredientId: appData.ingredients[1]?.id || '', quantity: 100 }];
+          : [{ ingredientId: appData.ingredients[0]?.id || '', quantity: 50 }];
 
         body.innerHTML = `
           <form class="form" id="recipe-form" onsubmit="handleRecipeSubmit(event, '${editRec ? editRec.id : ''}')">
-            <div class="form-grid">
+            <label class="field">
+              <span>Tên bánh *</span>
+              <input name="name" required placeholder="VD: Cốt bánh bông lan, Bento kem dâu..." value="${editRec ? editRec.name : ''}">
+            </label>
+
+            <fieldset>
+              <legend>Nguyên liệu &amp; Lượng dùng</legend>
+              <div id="recipe-lines-container"></div>
+              <button type="button" class="btn-sm full" style="margin-top:6px" onclick="addRecipeLineRow()">＋ Thêm nguyên liệu</button>
+            </fieldset>
+
+            <div class="form-grid two-col-mobile">
               <label class="field">
-                <span>Tên loại bánh *</span>
-                <input name="name" required placeholder="Ví dụ: Bento Kem Dâu" value="${editRec ? editRec.name : ''}">
+                <span>Giá bán 1 bánh (để 0 nếu là cốt)</span>
+                <input name="salePrice" id="rec-price" type="number" inputmode="numeric" min="0" step="1000" value="${editRec ? editRec.salePrice : 0}" oninput="updateRecipeLiveCost()">
               </label>
               <div class="field">
-                <span>Số bánh thu được / 1 mẻ *</span>
+                <span>Ra được mấy bánh / mẻ</span>
                 <div class="stepper-wrap">
                   <button type="button" class="stepper-btn" onclick="stepInputVal('rec-yield', -1, 1, updateRecipeLiveCost)">−</button>
-                  <input name="yieldCount" id="rec-yield" type="number" inputmode="numeric" min="1" step="1" value="${editRec ? editRec.yieldCount : 4}" required oninput="updateRecipeLiveCost()">
+                  <input name="yieldCount" id="rec-yield" type="number" inputmode="numeric" min="1" step="1" value="${editRec ? editRec.yieldCount : 1}" required oninput="updateRecipeLiveCost()">
                   <button type="button" class="stepper-btn" onclick="stepInputVal('rec-yield', 1, 1, updateRecipeLiveCost)">＋</button>
                 </div>
               </div>
             </div>
 
-            <div class="form-grid two-col-mobile">
-              <label class="field">
-                <span>Giá bán lẻ / 1 bánh *</span>
-                <input name="salePrice" id="rec-price" type="number" inputmode="numeric" min="0" step="1000" value="${editRec ? editRec.salePrice : 135000}" required oninput="updateRecipeLiveCost()">
-              </label>
-              <label class="field">
-                <span>Hao hụt mẻ (%)</span>
-                <input name="batchLossPercent" id="rec-loss" type="number" inputmode="decimal" min="0" max="90" step="0.5" value="${editRec ? editRec.batchLossPercent : 4}" oninput="updateRecipeLiveCost()">
-              </label>
-              <label class="field">
-                <span>Nhân công / mẻ</span>
-                <input name="laborCost" id="rec-labor" type="number" inputmode="numeric" min="0" step="1000" value="${editRec ? editRec.laborCost : 40000}" oninput="updateRecipeLiveCost()">
-              </label>
-              <label class="field">
-                <span>Hộp &amp; Bao bì / mẻ</span>
-                <input name="packagingCost" id="rec-pack" type="number" inputmode="numeric" min="0" step="1000" value="${editRec ? editRec.packagingCost : 28000}" oninput="updateRecipeLiveCost()">
-              </label>
-              <label class="field">
-                <span>Điện &amp; Khác / mẻ</span>
-                <input name="otherCost" id="rec-other" type="number" inputmode="numeric" min="0" step="1000" value="${editRec ? editRec.otherCost : 8000}" oninput="updateRecipeLiveCost()">
-              </label>
-              <label class="field">
-                <span>Bánh có sẵn hiện tại</span>
-                <input name="finishedStock" type="number" inputmode="numeric" min="0" step="1" value="${editRec ? editRec.finishedStock : 0}">
-              </label>
-            </div>
+            <div class="simple-preview-bar" id="recipe-live-preview"></div>
 
-            <fieldset>
-              <legend>Nguyên liệu cho 1 mẻ bánh</legend>
-              <div id="recipe-lines-container"></div>
-              <button type="button" class="btn-sm full" style="margin-top:6px" onclick="addRecipeLineRow()">＋ Thêm dòng nguyên liệu</button>
-            </fieldset>
-
-            <div class="live-preview-box" id="recipe-live-preview"></div>
-
-            <button class="primary submit" type="submit">💾 Lưu công thức bánh</button>
+            <button class="primary submit" type="submit">💾 Lưu công thức</button>
           </form>
         `;
 
@@ -2505,18 +2539,14 @@
       }
     }
 
-    // --- HELPER FUNCTIONS FOR STOCK MODAL ---
+    // --- HELPER FUNCTIONS FOR STOCK MODAL (ĐƠN GIẢN) ---
     function onStockExistingChange(ingId) {
       const ing = appData.ingredients.find(i => i.id === ingId);
       if (ing) {
         document.getElementById('stock-name').value = ing.name;
         document.getElementById('stock-unit').value = ing.unit;
         document.getElementById('stock-qty').value = ing.packSize;
-        document.getElementById('stock-pack').value = ing.packSize;
         document.getElementById('stock-total').value = ing.purchasePrice;
-        document.getElementById('stock-loss').value = ing.lossPercent || 0;
-        document.getElementById('stock-alert').value = ing.alertAt || 100;
-        document.getElementById('stock-supplier').value = ing.supplier || '';
       } else {
         document.getElementById('stock-name').value = '';
       }
@@ -2528,19 +2558,12 @@
       if (!box) return;
       const qty = Math.max(0.01, parseFloat(document.getElementById('stock-qty')?.value) || 1);
       const total = Math.max(0, parseFloat(document.getElementById('stock-total')?.value) || 0);
-      const pack = Math.max(0.01, parseFloat(document.getElementById('stock-pack')?.value) || 1);
       const unit = document.getElementById('stock-unit')?.value || 'g';
-      const loss = parseFloat(document.getElementById('stock-loss')?.value) || 0;
-
       const unitPrice = total / qty;
-      const pricePerPack = unitPrice * pack;
-      const usableQty = qty * (1 - loss / 100);
 
       box.innerHTML = `
-        <div class="live-preview-item"><small>Tổng tiền chi</small><b>${money.format(total)}</b></div>
-        <div class="live-preview-item"><small>Giá 1 gói (${numFmt.format(pack)}${unit})</small><b class="good">${money.format(pricePerPack)}</b></div>
-        <div class="live-preview-item"><small>Đơn giá / 1 ${unit}</small><b>${money.format(unitPrice)}</b></div>
-        <div class="live-preview-item"><small>Thực dùng (−${loss}%)</small><b>${numFmt.format(usableQty)} ${unit}</b></div>
+        <span>Giá / đơn vị:</span>
+        <b>${money.format(unitPrice)} / ${unit}</b>
       `;
     }
 
@@ -2553,33 +2576,41 @@
       const body = document.getElementById('modal-body-content');
       container.style.setProperty('display', 'flex', 'important');
 
-      eyebrow.textContent = 'Kiểm kê & Điều chỉnh kho';
-      title.textContent = `Sửa: ${ing.name}`;
+      eyebrow.textContent = 'Sửa nguyên liệu';
+      title.textContent = ing.name;
       body.innerHTML = `
         <form class="form" onsubmit="handleEditIngredientSubmit(event, '${ing.id}')">
-          <div class="form-grid">
-            <label class="field"><span>Tên nguyên liệu *</span><input name="name" required value="${ing.name}"></label>
-            <label class="field"><span>Tồn kho thực tế hiện tại *</span><input name="quantity" type="number" inputmode="decimal" min="0" step="0.01" required value="${ing.quantity}"></label>
-          </div>
+          <label class="field"><span>Tên nguyên liệu *</span><input name="name" required value="${ing.name}"></label>
           <div class="form-grid two-col-mobile">
-            <label class="field"><span>Đơn vị</span>
-              <select name="unit">
-                <option value="g" ${ing.unit === 'g' ? 'selected' : ''}>gram (g)</option>
-                <option value="ml" ${ing.unit === 'ml' ? 'selected' : ''}>mililít (ml)</option>
+            <label class="field"><span>Khối lượng mua *</span><input name="packSize" id="edit-pack" type="number" inputmode="decimal" min="0.01" step="0.01" required value="${ing.packSize}" oninput="updateEditStockPreview()"></label>
+            <label class="field"><span>Đơn vị *</span>
+              <select name="unit" id="edit-unit" onchange="updateEditStockPreview()">
+                <option value="g" ${ing.unit === 'g' ? 'selected' : ''}>g</option>
+                <option value="ml" ${ing.unit === 'ml' ? 'selected' : ''}>ml</option>
                 <option value="trứng" ${ing.unit === 'trứng' ? 'selected' : ''}>trứng</option>
                 <option value="ống" ${ing.unit === 'ống' ? 'selected' : ''}>ống</option>
-                <option value="cái" ${ing.unit === 'cái' ? 'selected' : ''}>cái / quả</option>
+                <option value="cái" ${ing.unit === 'cái' ? 'selected' : ''}>cái</option>
               </select>
             </label>
-            <label class="field"><span>Quy cách gói *</span><input name="packSize" type="number" inputmode="decimal" min="0.01" step="0.01" required value="${ing.packSize}"></label>
-            <label class="field"><span>Giá 1 gói (VND) *</span><input name="purchasePrice" type="number" inputmode="numeric" min="0" step="500" required value="${ing.purchasePrice}"></label>
-            <label class="field"><span>Hao hụt (%)</span><input name="lossPercent" type="number" inputmode="decimal" min="0" max="95" step="0.5" value="${ing.lossPercent || 0}"></label>
-            <label class="field"><span>Báo sắp hết ≤</span><input name="alertAt" type="number" inputmode="decimal" min="0" step="1" value="${ing.alertAt || 100}"></label>
-            <label class="field"><span>Nhà cung cấp</span><input name="supplier" value="${ing.supplier || ''}"></label>
           </div>
-          <button class="primary submit" type="submit">💾 Lưu cập nhật</button>
+          <div class="form-grid two-col-mobile">
+            <label class="field"><span>Giá mua (VND) *</span><input name="purchasePrice" id="edit-price" type="number" inputmode="numeric" min="0" step="500" required value="${ing.purchasePrice}" oninput="updateEditStockPreview()"></label>
+            <label class="field"><span>Tồn kho hiện tại</span><input name="quantity" type="number" inputmode="decimal" min="0" step="0.01" required value="${ing.quantity}"></label>
+          </div>
+          <div class="simple-preview-bar" id="edit-stock-preview"></div>
+          <button class="primary submit" type="submit">💾 Lưu thay đổi</button>
         </form>
       `;
+      updateEditStockPreview();
+    }
+
+    function updateEditStockPreview() {
+      const box = document.getElementById('edit-stock-preview');
+      if (!box) return;
+      const pack = Math.max(0.01, parseFloat(document.getElementById('edit-pack')?.value) || 1);
+      const price = Math.max(0, parseFloat(document.getElementById('edit-price')?.value) || 0);
+      const unit = document.getElementById('edit-unit')?.value || 'g';
+      box.innerHTML = `<span>Giá / đơn vị:</span><b>${money.format(price / pack)} / ${unit}</b>`;
     }
 
     function handleEditIngredientSubmit(e, ingId) {
@@ -2592,17 +2623,15 @@
       ing.quantity = parseFloat(form.get('quantity')) || 0;
       ing.packSize = Math.max(0.01, parseFloat(form.get('packSize')) || 1);
       ing.purchasePrice = Math.max(0, parseFloat(form.get('purchasePrice')) || 0);
-      ing.lossPercent = parseFloat(form.get('lossPercent')) || 0;
-      ing.alertAt = parseFloat(form.get('alertAt')) || 0;
-      ing.supplier = form.get('supplier').trim();
+      ing.lossPercent = 0;
 
       saveData();
       closeModal();
       renderCurrentView();
-      showNotice(`Đã cập nhật nguyên liệu "${ing.name}".`);
+      showNotice(`Đã cập nhật "${ing.name}".`);
     }
 
-    // --- HELPER FUNCTIONS FOR RECIPE MODAL ---
+    // --- HELPER FUNCTIONS FOR RECIPE MODAL (HIỆN GIÁ TỪNG DÒNG) ---
     function addRecipeLineRow(selectedId = '', qty = '') {
       const container = document.getElementById('recipe-lines-container');
       if (!container) return;
@@ -2617,8 +2646,9 @@
             </option>
           `).join('')}
         </select>
-        <div class="line-qty-actions" style="display:grid;grid-template-columns:1fr auto;gap:8px">
-          <input type="number" inputmode="decimal" class="rec-line-qty" min="0.01" step="0.01" placeholder="Lượng dùng (g/ml/cái)" value="${qty}" oninput="updateRecipeLiveCost()">
+        <div class="line-qty-actions" style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center">
+          <input type="number" inputmode="decimal" class="rec-line-qty" min="0.01" step="0.01" placeholder="Lượng dùng" value="${qty}" oninput="updateRecipeLiveCost()">
+          <span class="rec-line-cost" style="font-size:0.84rem;font-weight:900;color:#b74d69;min-width:68px;text-align:right">0 ₫</span>
           <button type="button" class="btn-remove-line" onclick="this.closest('.line-item-row').remove(); updateRecipeLiveCost();" title="Xóa dòng">×</button>
         </div>
       `;
@@ -2630,25 +2660,22 @@
       if (!box) return;
       const yieldCount = Math.max(1, parseInt(document.getElementById('rec-yield')?.value, 10) || 1);
       const salePrice = Math.max(0, parseFloat(document.getElementById('rec-price')?.value) || 0);
-      const batchLossPercent = Math.max(0, parseFloat(document.getElementById('rec-loss')?.value) || 0);
-      const laborCost = Math.max(0, parseFloat(document.getElementById('rec-labor')?.value) || 0);
-      const packagingCost = Math.max(0, parseFloat(document.getElementById('rec-pack')?.value) || 0);
-      const otherCost = Math.max(0, parseFloat(document.getElementById('rec-other')?.value) || 0);
 
       const lines = [];
       document.querySelectorAll('#recipe-lines-container .line-item-row').forEach(r => {
         const ingredientId = r.querySelector('.rec-line-ing')?.value;
         const quantity = parseFloat(r.querySelector('.rec-line-qty')?.value) || 0;
+        const costSpan = r.querySelector('.rec-line-cost');
+        const ing = appData.ingredients.find(i => i.id === ingredientId);
+        const lineCost = (ing && quantity > 0) ? quantity * ingredientUnitCost(ing) : 0;
+        if (costSpan) costSpan.textContent = money.format(lineCost);
         if (ingredientId && quantity > 0) lines.push({ ingredientId, quantity });
       });
 
-      const cost = calculateRecipeCost({ yieldCount, salePrice, batchLossPercent, laborCost, packagingCost, otherCost, lines });
-      box.innerHTML = `
-        <div class="live-preview-item"><small>Nguyên liệu / mẻ</small><b>${money.format(cost.ingredientCost)}</b></div>
-        <div class="live-preview-item"><small>Tổng Cost / mẻ</small><b>${money.format(cost.batchCost)}</b></div>
-        <div class="live-preview-item"><small>Giá vốn / 1 bánh</small><b>${money.format(cost.unitCost)}</b></div>
-        <div class="live-preview-item"><small>Lãi gộp / 1 bánh</small><b class="${cost.grossProfitPerUnit >= 0 ? 'good' : 'warn'}">${money.format(cost.grossProfitPerUnit)} (${cost.marginPercent}%)</b></div>
-      `;
+      const cost = calculateRecipeCost({ yieldCount, salePrice, lines });
+      box.innerHTML = salePrice > 0
+        ? `<span>Cost 1 bánh: <b>${money.format(cost.unitCost)}</b></span><span style="color:#22784b">Lời: +${money.format(cost.grossProfitPerUnit)}</span>`
+        : `<span>Tổng tiền nguyên liệu (Cost / 1 bánh):</span><b>${money.format(cost.unitCost)}</b>`;
     }
 
     // --- HELPER FUNCTIONS FOR PRODUCE MODAL (MOBILE CARDS INSTEAD OF WIDE TABLE) ---
@@ -2719,27 +2746,22 @@
     function updateOrderLiveTotal() {
       const box = document.getElementById('order-live-preview');
       if (!box) return;
-      let subtotal = 0, totalCogs = 0;
+      let subtotal = 0;
       document.querySelectorAll('#order-items-container .line-item-row').forEach(r => {
         const recId = r.querySelector('.ord-item-rec')?.value;
         const qty = Math.max(1, parseInt(r.querySelector('.ord-item-qty')?.value, 10) || 1);
         const rec = appData.recipes.find(x => x.id === recId);
         if (rec) {
-          const c = calculateRecipeCost(rec);
           subtotal += Number(rec.salePrice) * qty;
-          totalCogs += c.unitCost * qty;
         }
       });
       const ship = Math.max(0, parseFloat(document.getElementById('ord-ship')?.value) || 0);
       const discount = Math.max(0, parseFloat(document.getElementById('ord-discount')?.value) || 0);
       const grandTotal = Math.max(0, subtotal + ship - discount);
-      const estProfit = grandTotal - totalCogs;
 
       box.innerHTML = `
         <div class="live-preview-item"><small>Tiền bánh</small><b>${money.format(subtotal)}</b></div>
-        <div class="live-preview-item"><small>Giá vốn (COGS)</small><b>${money.format(totalCogs)}</b></div>
-        <div class="live-preview-item"><small>Khách thanh toán</small><b style="color:#b74d69">${money.format(grandTotal)}</b></div>
-        <div class="live-preview-item"><small>Lãi gộp đơn này</small><b class="good">+${money.format(estProfit)}</b></div>
+        <div class="live-preview-item"><small>Tổng khách thanh toán</small><b style="color:#b74d69">${money.format(grandTotal)}</b></div>
       `;
     }
 
@@ -2760,13 +2782,7 @@
       const name = String(form.get('name') || '').trim();
       const unit = form.get('unit') || 'g';
       const qty = Math.max(0.01, parseFloat(form.get('quantity')) || 0);
-      const packSize = Math.max(0.01, parseFloat(form.get('packSize')) || 1);
       const purchaseTotal = Math.max(0, parseFloat(form.get('purchaseTotal')) || 0);
-      const lossPercent = parseFloat(form.get('lossPercent')) || 0;
-      const alertAt = parseFloat(form.get('alertAt')) || 0;
-      const supplier = String(form.get('supplier') || '').trim();
-
-      const unitPricePerPack = (purchaseTotal / qty) * packSize;
 
       let targetIng = existingId
         ? appData.ingredients.find(i => i.id === existingId)
@@ -2776,17 +2792,19 @@
         targetIng.name = name;
         targetIng.unit = unit;
         targetIng.quantity = Number(targetIng.quantity || 0) + qty;
-        targetIng.packSize = packSize;
-        targetIng.purchasePrice = Math.round(unitPricePerPack);
-        targetIng.lossPercent = lossPercent;
-        targetIng.alertAt = alertAt;
-        if (supplier) targetIng.supplier = supplier;
+        targetIng.packSize = qty;
+        targetIng.purchasePrice = purchaseTotal;
+        targetIng.lossPercent = 0;
       } else {
         targetIng = {
           id: `ing-${Date.now()}`,
-          name, unit, quantity: qty, packSize,
-          purchasePrice: Math.round(unitPricePerPack),
-          lossPercent, alertAt, supplier
+          name, unit,
+          quantity: qty,
+          packSize: qty,
+          purchasePrice: purchaseTotal,
+          lossPercent: 0,
+          alertAt: Math.round(qty * 0.2),
+          supplier: ''
         };
         appData.ingredients.push(targetIng);
       }
@@ -2797,7 +2815,7 @@
         id: `rcp-${Date.now()}`,
         ingredientId: targetIng.id,
         ingredientName: targetIng.name,
-        quantity: qty, unit, purchaseTotal, supplier,
+        quantity: qty, unit, purchaseTotal, supplier: '',
         receivedAt: now
       });
 
@@ -2807,7 +2825,7 @@
         accountingType: 'inventory_purchase',
         category: 'Nhập nguyên liệu',
         amount: purchaseTotal,
-        note: `Nhập +${numFmt.format(qty)}${unit} ${targetIng.name}`,
+        note: `Mua ${numFmt.format(qty)} ${unit} ${targetIng.name}`,
         occurredAt: now
       });
 
@@ -2815,7 +2833,7 @@
       closeModal();
       triggerActivity('stock');
       renderCurrentView();
-      showNotice(`Đã nhập kho +${numFmt.format(qty)}${unit} "${targetIng.name}"!`);
+      showNotice(`Đã lưu "${targetIng.name}" (${money.format(purchaseTotal / qty)}/${unit})!`);
     }
 
     function handleRecipeSubmit(e, editId = '') {
@@ -2824,11 +2842,6 @@
       const name = String(form.get('name') || '').trim();
       const yieldCount = Math.max(1, parseInt(form.get('yieldCount'), 10) || 1);
       const salePrice = Math.max(0, parseFloat(form.get('salePrice')) || 0);
-      const laborCost = Math.max(0, parseFloat(form.get('laborCost')) || 0);
-      const packagingCost = Math.max(0, parseFloat(form.get('packagingCost')) || 0);
-      const otherCost = Math.max(0, parseFloat(form.get('otherCost')) || 0);
-      const batchLossPercent = Math.max(0, parseFloat(form.get('batchLossPercent')) || 0);
-      const finishedStock = Math.max(0, parseInt(form.get('finishedStock'), 10) || 0);
 
       const lines = [];
       document.querySelectorAll('#recipe-lines-container .line-item-row').forEach(r => {
@@ -2844,11 +2857,13 @@
 
       if (editId) {
         const rec = appData.recipes.find(r => r.id === editId);
-        if (rec) Object.assign(rec, { name, yieldCount, salePrice, laborCost, packagingCost, otherCost, batchLossPercent, finishedStock, lines });
+        if (rec) Object.assign(rec, { name, yieldCount, salePrice, laborCost: 0, packagingCost: 0, otherCost: 0, batchLossPercent: 0, lines });
       } else {
         appData.recipes.push({
           id: `rec-${Date.now()}`,
-          name, yieldCount, salePrice, laborCost, packagingCost, otherCost, batchLossPercent, finishedStock, lines
+          name, yieldCount, salePrice,
+          laborCost: 0, packagingCost: 0, otherCost: 0, batchLossPercent: 0,
+          finishedStock: 0, lines
         });
       }
 
