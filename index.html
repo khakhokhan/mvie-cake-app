@@ -1428,12 +1428,27 @@
     const statusLabels = { new: "Đơn mới", making: "Đang làm", ready: "Chờ giao", delivered: "Đã giao", cancelled: "Đã hủy" };
     const paymentLabels = { unpaid: "Chưa thanh toán", partial: "Đã cọc", paid: "Đã thanh toán" };
 
-    function effectiveQuantity(quantity) {
-      return Number(quantity || 0);
+    function ingredientUnitCost(ing) {
+      return Number(ing.purchasePrice || 0) / Math.max(0.0001, Number(ing.packSize || 1));
     }
 
-    function ingredientUnitCost(ing) {
-      return Number(ing.purchasePrice || 0) / Math.max(0.01, Number(ing.packSize || 1));
+    // Mua theo kg/lít -> khi làm bánh tự quy đổi sang g/ml (1 kg = 1000 g, 1 lít = 1000 ml)
+    function getRecipeUnit(ing) {
+      if (!ing) return '';
+      if (ing.unit === 'kg') return 'g';
+      if (ing.unit === 'lít') return 'ml';
+      return ing.unit;
+    }
+
+    function getRecipeUnitPrice(ing) {
+      const base = ingredientUnitCost(ing);
+      if (ing.unit === 'kg' || ing.unit === 'lít') return base / 1000;
+      return base;
+    }
+
+    function toStockQuantity(ing, recipeQty) {
+      if (ing && (ing.unit === 'kg' || ing.unit === 'lít')) return Number(recipeQty || 0) / 1000;
+      return Number(recipeQty || 0);
     }
 
     function calculateRecipeCost(recipe) {
@@ -1442,7 +1457,7 @@
         recipe.lines.forEach(line => {
           const ing = appData.ingredients.find(i => i.id === line.ingredientId);
           if (ing) {
-            ingredientCost += Number(line.quantity || 0) * ingredientUnitCost(ing);
+            ingredientCost += Number(line.quantity || 0) * getRecipeUnitPrice(ing);
           }
         });
       }
@@ -1800,6 +1815,10 @@
           const ratio = Math.min(100, Math.round((Number(ing.quantity) / Math.max(1, Number(ing.alertAt) * 3)) * 100));
           const unitCost = ingredientUnitCost(ing);
 
+          const isBulk = ing.unit === 'kg' || ing.unit === 'lít';
+          const smallUnit = getRecipeUnit(ing);
+          const smallPrice = getRecipeUnitPrice(ing);
+
           const card = document.createElement('article');
           card.className = `stock-card ${isLow ? 'low-stock' : ''}`;
           card.innerHTML = `
@@ -1821,6 +1840,7 @@
               <div>
                 <span>Giá / đơn vị</span>
                 <b style="color:#b74d69">${money.format(unitCost)} / ${ing.unit}</b>
+                ${isBulk ? `<small style="display:block;color:#4b7896;font-weight:700">(= ${money.format(smallPrice)} / ${smallUnit})</small>` : ''}
               </div>
             </div>
 
@@ -1901,12 +1921,13 @@
         const ingRows = (recipe.lines || []).map(l => {
           const ing = appData.ingredients.find(i => i.id === l.ingredientId);
           if (!ing) return '';
-          const unitP = ingredientUnitCost(ing);
+          const recUnit = getRecipeUnit(ing);
+          const unitP = getRecipeUnitPrice(ing);
           const lineCost = Number(l.quantity || 0) * unitP;
           return `
             <tr>
-              <td><b>${ing.name}</b> <small style="color:#4b7896">(${money.format(unitP)}/${ing.unit})</small></td>
-              <td style="text-align:right;color:#31566f;white-space:nowrap">${numFmt.format(l.quantity)} ${ing.unit}</td>
+              <td><b>${ing.name}</b> <small style="color:#4b7896">(${money.format(unitP)}/${recUnit})</small></td>
+              <td style="text-align:right;color:#31566f;white-space:nowrap">${numFmt.format(l.quantity)} ${recUnit}</td>
               <td>${money.format(lineCost)}</td>
             </tr>
           `;
@@ -2257,7 +2278,9 @@
                 <span>Đơn vị *</span>
                 <select name="unit" id="stock-unit" onchange="updateStockPreview()">
                   <option value="g" ${preselectedIng?.unit === 'g' ? 'selected' : ''}>g</option>
+                  <option value="kg" ${preselectedIng?.unit === 'kg' ? 'selected' : ''}>kg</option>
                   <option value="ml" ${preselectedIng?.unit === 'ml' ? 'selected' : ''}>ml</option>
+                  <option value="lít" ${preselectedIng?.unit === 'lít' ? 'selected' : ''}>lít</option>
                   <option value="trứng" ${preselectedIng?.unit === 'trứng' ? 'selected' : ''}>trứng</option>
                   <option value="ống" ${preselectedIng?.unit === 'ống' ? 'selected' : ''}>ống</option>
                   <option value="cái" ${preselectedIng?.unit === 'cái' ? 'selected' : ''}>cái</option>
@@ -2553,18 +2576,30 @@
       updateStockPreview();
     }
 
+    function renderUnitPricePreview(qty, total, unit) {
+      if (!qty || qty <= 0) {
+        return `<span>Giá / đơn vị:</span><b style="color:#4b7896;font-size:0.9rem">Nhập khối lượng mua...</b>`;
+      }
+      const unitPrice = total / qty;
+      const isBulk = unit === 'kg' || unit === 'lít';
+      const subUnit = unit === 'kg' ? 'g' : 'ml';
+      const subPrice = unitPrice / 1000;
+      return `
+        <div>
+          <span>Giá / đơn vị:</span>
+          ${isBulk ? `<small style="display:block;color:#4b7896;font-weight:700">Làm bánh tự quy đổi: ${money.format(subPrice)} / ${subUnit}</small>` : ''}
+        </div>
+        <b>${money.format(unitPrice)} / ${unit}</b>
+      `;
+    }
+
     function updateStockPreview() {
       const box = document.getElementById('stock-live-preview');
       if (!box) return;
-      const qty = Math.max(0.01, parseFloat(document.getElementById('stock-qty')?.value) || 1);
+      const qty = parseFloat(document.getElementById('stock-qty')?.value);
       const total = Math.max(0, parseFloat(document.getElementById('stock-total')?.value) || 0);
       const unit = document.getElementById('stock-unit')?.value || 'g';
-      const unitPrice = total / qty;
-
-      box.innerHTML = `
-        <span>Giá / đơn vị:</span>
-        <b>${money.format(unitPrice)} / ${unit}</b>
-      `;
+      box.innerHTML = renderUnitPricePreview(qty, total, unit);
     }
 
     function openEditIngredientModal(ingId) {
@@ -2586,7 +2621,9 @@
             <label class="field"><span>Đơn vị *</span>
               <select name="unit" id="edit-unit" onchange="updateEditStockPreview()">
                 <option value="g" ${ing.unit === 'g' ? 'selected' : ''}>g</option>
+                <option value="kg" ${ing.unit === 'kg' ? 'selected' : ''}>kg</option>
                 <option value="ml" ${ing.unit === 'ml' ? 'selected' : ''}>ml</option>
+                <option value="lít" ${ing.unit === 'lít' ? 'selected' : ''}>lít</option>
                 <option value="trứng" ${ing.unit === 'trứng' ? 'selected' : ''}>trứng</option>
                 <option value="ống" ${ing.unit === 'ống' ? 'selected' : ''}>ống</option>
                 <option value="cái" ${ing.unit === 'cái' ? 'selected' : ''}>cái</option>
@@ -2607,10 +2644,10 @@
     function updateEditStockPreview() {
       const box = document.getElementById('edit-stock-preview');
       if (!box) return;
-      const pack = Math.max(0.01, parseFloat(document.getElementById('edit-pack')?.value) || 1);
+      const pack = parseFloat(document.getElementById('edit-pack')?.value);
       const price = Math.max(0, parseFloat(document.getElementById('edit-price')?.value) || 0);
       const unit = document.getElementById('edit-unit')?.value || 'g';
-      box.innerHTML = `<span>Giá / đơn vị:</span><b>${money.format(price / pack)} / ${unit}</b>`;
+      box.innerHTML = renderUnitPricePreview(pack, price, unit);
     }
 
     function handleEditIngredientSubmit(e, ingId) {
@@ -2631,7 +2668,7 @@
       showNotice(`Đã cập nhật "${ing.name}".`);
     }
 
-    // --- HELPER FUNCTIONS FOR RECIPE MODAL (HIỆN GIÁ TỪNG DÒNG) ---
+    // --- HELPER FUNCTIONS FOR RECIPE MODAL (HIỆN GIÁ TỪNG DÒNG & ĐƠN VỊ TỰ QUY ĐỔI) ---
     function addRecipeLineRow(selectedId = '', qty = '') {
       const container = document.getElementById('recipe-lines-container');
       if (!container) return;
@@ -2642,7 +2679,7 @@
           <option value="">-- Chọn nguyên liệu --</option>
           ${appData.ingredients.map(i => `
             <option value="${i.id}" ${i.id === selectedId ? 'selected' : ''}>
-              ${i.name} (${money.format(ingredientUnitCost(i))}/${i.unit})
+              ${i.name} (${money.format(getRecipeUnitPrice(i))}/${getRecipeUnit(i)})
             </option>
           `).join('')}
         </select>
@@ -2664,10 +2701,14 @@
       const lines = [];
       document.querySelectorAll('#recipe-lines-container .line-item-row').forEach(r => {
         const ingredientId = r.querySelector('.rec-line-ing')?.value;
-        const quantity = parseFloat(r.querySelector('.rec-line-qty')?.value) || 0;
+        const qtyInput = r.querySelector('.rec-line-qty');
+        const quantity = parseFloat(qtyInput?.value) || 0;
         const costSpan = r.querySelector('.rec-line-cost');
         const ing = appData.ingredients.find(i => i.id === ingredientId);
-        const lineCost = (ing && quantity > 0) ? quantity * ingredientUnitCost(ing) : 0;
+        if (ing && qtyInput) {
+          qtyInput.placeholder = `Lượng (${getRecipeUnit(ing)})`;
+        }
+        const lineCost = (ing && quantity > 0) ? quantity * getRecipeUnitPrice(ing) : 0;
         if (costSpan) costSpan.textContent = money.format(lineCost);
         if (ingredientId && quantity > 0) lines.push({ ingredientId, quantity });
       });
@@ -2697,16 +2738,17 @@
       (recipe.lines || []).forEach(line => {
         const ing = appData.ingredients.find(i => i.id === line.ingredientId);
         if (!ing) return;
-        const needed = effectiveQuantity(line.quantity, ing.lossPercent) * batches;
-        const enough = Number(ing.quantity) >= needed;
+        const neededRecipeQty = Number(line.quantity || 0) * batches;
+        const neededStockQty = toStockQuantity(ing, neededRecipeQty);
+        const enough = Number(ing.quantity) >= neededStockQty;
         itemsHtml += `
           <div class="produce-check-item ${enough ? '' : 'shortage'}">
             <div>
               <b>${ing.name}</b>
-              <small style="display:block;color:#4b7896">Cần: <b>${numFmt.format(needed)} ${ing.unit}</b> · Kho có: ${numFmt.format(ing.quantity)} ${ing.unit}</small>
+              <small style="display:block;color:#4b7896">Cần: <b>${numFmt.format(neededRecipeQty)} ${getRecipeUnit(ing)}</b> · Kho có: ${numFmt.format(ing.quantity)} ${ing.unit}</small>
             </div>
             <span style="font-weight:900;color:${enough ? '#22784b' : '#c93d63'};white-space:nowrap">
-              ${enough ? '✓ Đủ' : '⚠️ Thiếu ' + numFmt.format(needed - ing.quantity) + ing.unit}
+              ${enough ? '✓ Đủ' : '⚠️ Thiếu ' + numFmt.format(neededStockQty - ing.quantity) + ' ' + ing.unit}
             </span>
           </div>
         `;
@@ -2887,7 +2929,7 @@
       if (!allowForce) {
         for (const line of (recipe.lines || [])) {
           const ing = appData.ingredients.find(i => i.id === line.ingredientId);
-          const needed = ing ? effectiveQuantity(line.quantity, ing.lossPercent) * batches : 0;
+          const needed = ing ? toStockQuantity(ing, Number(line.quantity || 0) * batches) : 0;
           if (ing && Number(ing.quantity) < needed) {
             showNotice(`Kho thiếu "${ing.name}"! Hãy tích chọn cho phép nướng hoặc nhập thêm kho.`, true);
             return;
@@ -2898,8 +2940,8 @@
       (recipe.lines || []).forEach(line => {
         const ing = appData.ingredients.find(i => i.id === line.ingredientId);
         if (ing) {
-          const needed = effectiveQuantity(line.quantity, ing.lossPercent) * batches;
-          ing.quantity = Math.max(0, Math.round((Number(ing.quantity) - needed) * 100) / 100);
+          const needed = toStockQuantity(ing, Number(line.quantity || 0) * batches);
+          ing.quantity = Math.max(0, Math.round((Number(ing.quantity) - needed) * 1000) / 1000);
         }
       });
 
